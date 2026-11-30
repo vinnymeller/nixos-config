@@ -104,7 +104,7 @@
             };
 
             database = {
-              image = "ghcr.io/immich-app/postgres:18-vectorchord0.5.3-pgvector0.8.1";
+              image = "ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.7";
               container_name = "immich_postgres";
               restart = "always";
               environment = {
