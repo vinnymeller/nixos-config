@@ -39,6 +39,11 @@
   features.immich.enable = true;
   features.immich.secretFile = ../../secrets/vinnix/immich.age;
   features.jellyfin.enable = true;
+  features.jellyfin.lanShare = {
+    enable = true;
+    interface = "wlp8s0";
+    subnet = "172.16.100.0/24";
+  };
   features.kitty.enable = true;
   features.nix.enable = true;
   features.paperless.enable = true;

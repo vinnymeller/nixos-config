@@ -255,6 +255,10 @@
               inherit pkgs;
               nixos = self.nixosConfigurations.vinnix;
             };
+            vinnix-media-share = import ./hosts/vinnix/mediaShareTest.nix {
+              inherit pkgs;
+              nixos = self.nixosConfigurations.vinnix;
+            };
           };
       }
     );
