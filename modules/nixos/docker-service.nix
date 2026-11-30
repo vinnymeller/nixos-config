@@ -922,7 +922,7 @@ in
               config.services.tailscale.authKeyFile;
           customDomain = tscfg.customDomain;
           plugins = [
-            "github.com/tailscale/caddy-tailscale@v0.0.0-20260106222316-bb080c4414ac"
+            "github.com/tailscale/caddy-tailscale@v0.0.0-20260826180304-de41b249af4f"
             "github.com/caddy-dns/cloudflare@v0.2.3"
           ];
           tailnetDnsSync = pkgs.tailnet-dns-sync;
@@ -982,7 +982,7 @@ in
             enable = true;
             package = pkgs.caddy.withPlugins {
               inherit plugins;
-              hash = "sha256-kreD2On7rdllgGZgPbcU9jge/vhWqlzdeUraH+a/avc=";
+              hash = "sha256-ZjanHmH8l8RJCKVV17JQqLLD3hTuxI26SHfHMxrPf/I=";
             };
             # Node settings only apply when a node first registers: once it has
             # state (tsnet-caddy-<name> under Caddy's config dir), tsnet ignores

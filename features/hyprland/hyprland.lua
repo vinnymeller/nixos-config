@@ -235,6 +235,13 @@ hl.config({
 				inactive = NIX.colors.group_inactive,
 			},
 			render_titles = false,
+			-- Keeps the bar flush with the top edge at 1.5x scale, so scrolling
+			-- with the cursor pinned to the very top still switches tabs. Hyprland
+			-- snaps the 1px border to 2 device px (1.333 logical), and with the
+			-- default 3 the bar's reserved height (2*gaps_out + indicator = 7)
+			-- puts the window at 12.5 device px, rounded to 13, leaving the bar
+			-- 1/3 px below y=0. An even total (8) lands on whole pixels.
+			indicator_height = 4,
 		},
 	},
 })
