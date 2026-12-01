@@ -152,6 +152,10 @@
       # no HDR10 fallback, which only play correctly on DV-capable screens.
       # The group's TRaSH include list covers both profiles, so `add` with no
       # assign_scores_to applies it to each.
+      # LQ groups (TRaSH: -10000, never grab) only cost -100 on the Remux
+      # profiles: a 4K remux from a flagged group beats settling for WEB when a
+      # remux is what was asked for. Explicit custom_formats scores win over
+      # the guide's in recyclarr; the WEB profiles keep -10000.
       recyclarrConfig = pkgs.writeText "recyclarr.yml" ''
         sonarr:
           sonarr:
@@ -170,6 +174,13 @@
             custom_format_groups:
               add:
                 - trash_id: d776a1ea912a117d66d83b880ff2055d # [HDR Formats] DV (w/o HDR fallback)
+            custom_formats:
+              - trash_ids:
+                  - 9c11cd3f07101cdba90a2d81cf0e56b4 # LQ
+                  - e2315f990da2e2cbfc9fa5b7a6fcfe48 # LQ (Release Title)
+                assign_scores_to:
+                  - trash_id: 911df0e05a395c19d8b3efc76a7467c1 # Remux 2160p (Combined)
+                    score: -100
             media_naming:
               series: jellyfin-tvdb
               season: default
@@ -196,6 +207,13 @@
             custom_format_groups:
               add:
                 - trash_id: 7fc2751eef7e6bdc70b74136e5e35c76 # [HDR Formats] DV (w/o HDR fallback)
+            custom_formats:
+              - trash_ids:
+                  - 90a6f9a284dff5103f6346090e6280c8 # LQ
+                  - e204b80c87be9497a8a6eaff48f72905 # LQ (Release Title)
+                assign_scores_to:
+                  - trash_id: d1d310673359205736b4b84acd5ea8c8 # Remux 2160p (Combined)
+                    score: -100
             media_naming:
               folder: jellyfin-tmdb
               movie:
