@@ -319,6 +319,19 @@ hl.window_rule({
 	float = true,
 })
 
+-- The file picker (yazi in kitty, via xdg-desktop-portal-termfilechooser; see
+-- xdg.portal in ./default.nix). Floats over the app that asked, like a dialog.
+hl.window_rule({
+	name = "termfilechooser",
+	match = {
+		class = "termfilechooser",
+	},
+	center = true,
+	float = true,
+	size = { "monitor_w*0.6", "monitor_h*0.7" },
+	stay_focused = true,
+})
+
 hl.window_rule({
 	name = "feh",
 	match = {

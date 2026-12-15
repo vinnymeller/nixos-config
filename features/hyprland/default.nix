@@ -26,6 +26,24 @@
         withUWSM = lib.mkDefault true;
       };
 
+      # File pickers (Chrome "upload file", save dialogs, ...) go through the
+      # portal's FileChooser interface. xdg-desktop-portal-hyprland does not
+      # implement it, so it used to fall through to gtk. Route it to
+      # termfilechooser instead, which opens yazi in kitty (configured in the
+      # home half below). This file replaces the hyprland package's own
+      # hyprland-portals.conf (/etc/xdg is searched before share/), so `default`
+      # restates that file's value.
+      xdg.portal = {
+        extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
+        config.hyprland = {
+          default = [
+            "hyprland"
+            "gtk"
+          ];
+          "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
+        };
+      };
+
       security.pam.services = {
         hyprlock = { };
         greetd.enableGnomeKeyring = lib.mkDefault true;
@@ -268,6 +286,32 @@
           };
         };
       };
+
+      # Config for the termfilechooser portal (see xdg.portal in the nixos half).
+      # Absolute store paths because the portal is a dbus-activated user service
+      # whose PATH is whatever systemd's user environment holds at that moment.
+      # The wrapper is upstream's yazi-wrapper.sh with yazi put on PATH; kitty's
+      # app_id `termfilechooser` is matched by a window rule in ./hyprland.lua.
+      # create_help_file=1 is what makes saving work: the portal writes a
+      # placeholder at the suggested name for yazi to hover, rename or move, and
+      # deletes it on cancel. With 0 nothing is created, so a new file has no
+      # entry to pick and has to be made by hand in yazi.
+      xdg.configFile."xdg-desktop-portal-termfilechooser/config".text =
+        let
+          yaziWrapper = pkgs.writeShellScript "termfilechooser-yazi-wrapper" ''
+            PATH=${lib.makeBinPath [ pkgs.yazi ]}:$PATH
+            exec ${pkgs.xdg-desktop-portal-termfilechooser}/share/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh "$@"
+          '';
+        in
+        ''
+          [filechooser]
+          cmd=${yaziWrapper}
+          default_dir=$HOME
+          create_help_file=1
+          env=TERMCMD=${lib.getExe hmConfig.programs.kitty.package} --class=termfilechooser
+          open_mode=suggested
+          save_mode=last
+        '';
 
       xdg.mimeApps = {
         enable = lib.mkDefault true;
