@@ -1,3 +1,6 @@
+-- must load before any plugin setup
+require("plugins.compat")
+
 -- load visually obvious plugins first
 require("plugins.theme")
 require("plugins.tint")

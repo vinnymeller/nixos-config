@@ -57,6 +57,16 @@ map("n", "<leader>to", "<cmd>tabonly<CR>", { desc = "[T]ab [O]nly (close all oth
 map("n", "<leader>tmr", "<cmd>+tabmove<CR>", { desc = "[T]ab [M]ove [R]ight" })
 map("n", "<leader>tml", "<cmd>-tabmove<CR>", { desc = "[T]ab [M]ove [L]eft" })
 
+-- multicursor (:h multicursor): <C-l> belongs to tmux.nvim, <C-a> is the tmux prefix
+local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+map("n", "<Esc>", function()
+	if #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) > 0 then
+		vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+	end
+	return "<Esc>"
+end, { expr = true, desc = "Clear multicursors" })
+map("n", "q#", "g<C-a>", { desc = "Multicursor counter (1, 2, 3…)" })
+
 -----------------------------------------------------------------------------------------------
 -----------------------------------------------------------------------------------------------
 
