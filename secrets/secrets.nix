@@ -39,6 +39,8 @@ in
 
   "vinnix/wpa_supplicant.conf.age".publicKeys = host-vinnix;
   "vinnix/korean.age".publicKeys = host-vinnix;
+  "vinnix/bread-tunnel.age".publicKeys = host-vinnix;
+  "vinnix/bread-device.age".publicKeys = host-vinnix;
   "vinnix/immich.age".publicKeys = host-vinnix;
   "vinnix/grimmory.age".publicKeys = host-vinnix;
   "vinnix/cloudflare-dns-token.age".publicKeys = host-vinnix;

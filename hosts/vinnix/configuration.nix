@@ -44,8 +44,10 @@
     interface = "wlp8s0";
     subnet = "172.16.100.0/24";
   };
+  features.bread.enable = true;
+  features.bread.tunnelSecretFile = ../../secrets/vinnix/bread-tunnel.age;
+  # features.bread.deviceTokenFile = ../../secrets/vinnix/bread-device.age;
   features.korean.enable = true;
-  # OPENAI_API_KEY (+ optional OPENAI_REASONING_EFFORT) for AI pronunciation feedback.
   features.korean.secretFile = ../../secrets/vinnix/korean.age;
   features.kitty.enable = true;
   features.nix.enable = true;
