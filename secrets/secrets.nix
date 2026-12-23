@@ -48,7 +48,6 @@ in
   "vinnix/valheim.age".publicKeys = host-vinnix;
   "vinnix/arr.age".publicKeys = host-vinnix;
   "vinnix/arr-wg0.conf.age".publicKeys = host-vinnix;
-  "vtt/gemini.age".publicKeys = host-vinnix;
 
   "vinnix/tailscale-authkey.age".publicKeys = pc;
   "vinnix/tailscale-svc-authkey.age".publicKeys = pc;

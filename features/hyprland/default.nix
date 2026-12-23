@@ -106,17 +106,13 @@
         xwayland.enable = lib.mkDefault true;
         systemd.variables = [ "--all" ];
         # `_var` renders `local NIX = { ... }`. Single source of truth for the
-        # handful of Nix-owned values the Lua config reads as NIX.colors.* /
-        # NIX.features.*.
+        # handful of Nix-owned values the Lua config reads as NIX.colors.*.
         settings = {
           NIX._var = {
             colors = {
               active_border = toRgb c.red-bright;
               group_active = toRgb c.yellow-bright;
               group_inactive = toRgb c.white;
-            };
-            features = {
-              vtt = hmConfig.features.vtt.enable;
             };
           };
         };

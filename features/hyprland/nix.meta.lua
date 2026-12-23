@@ -15,12 +15,8 @@
 ---@field group_active string
 ---@field group_inactive string
 
----@class Nix.Features
----@field vtt boolean
-
 ---@class Nix
 ---@field colors Nix.Colors
----@field features Nix.Features
 
 ---@type Nix
 NIX = {}

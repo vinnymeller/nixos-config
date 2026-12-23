@@ -9,6 +9,5 @@ with pkgs;
   swap-audio-output = callPackage ./swap-audio-output { };
   tailnet-dns-sync = callPackage ./tailnet-dns-sync { };
   tmux-kill-and-attach = callPackage ./tmux-kill-and-attach { };
-  vtt = { geminiKeyFile }: callPackage ./vtt/default.nix { inherit geminiKeyFile; };
   worktree-helper = callPackage ./worktree-helper { };
 }

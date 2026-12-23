@@ -2,7 +2,7 @@
 -- NOTE: This file is inlined into ~/.config/hypr/hyprland.lua by the Home
 -- Manager Hyprland module (via extraConfig). Two globals are injected ahead of
 -- it: `hl` (Hyprland's Lua API) and `NIX`, a table of Nix-owned values defined
--- in features/hyprland/default.nix (NIX.colors.*, NIX.features.*). Edit those
+-- in features/hyprland/default.nix (NIX.colors.*). Edit those
 -- values in default.nix, not here. NIX's shape is typed in ./nix.meta.lua.
 
 local filemanager = "nemo"
