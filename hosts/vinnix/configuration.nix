@@ -47,8 +47,8 @@
   features.bread.enable = true;
   features.bread.tunnelSecretFile = ../../secrets/vinnix/bread-tunnel.age;
   # features.bread.deviceTokenFile = ../../secrets/vinnix/bread-device.age;
-  features.korean.enable = true;
-  features.korean.secretFile = ../../secrets/vinnix/korean.age;
+  features.glossa.enable = true;
+  features.glossa.secretFile = ../../secrets/vinnix/glossa.age;
   features.kitty.enable = true;
   features.nix.enable = true;
   features.paperless.enable = true;

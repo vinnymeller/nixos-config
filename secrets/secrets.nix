@@ -38,7 +38,7 @@ in
   "shell/secrets.sh.age".publicKeys = default;
 
   "vinnix/wpa_supplicant.conf.age".publicKeys = host-vinnix;
-  "vinnix/korean.age".publicKeys = host-vinnix;
+  "vinnix/glossa.age".publicKeys = host-vinnix;
   "vinnix/bread-tunnel.age".publicKeys = host-vinnix;
   "vinnix/bread-device.age".publicKeys = host-vinnix;
   "vinnix/immich.age".publicKeys = host-vinnix;

@@ -1,6 +1,7 @@
-# learn-korean: personal Korean vocabulary + pronunciation practice, at https://korean.<customDomain>.
+# Glossa: vocabulary + pronunciation practice for any language, at https://glossa.<customDomain>.
 # Built from a local checkout (no registry). First start builds the image; to deploy changes:
-#   dc-korean up -d --build
+#   dc-glossa up -d --build
+# Lost password: docker exec -it glossa bun src/server/users.ts reset-password <username>
 {
   options =
     {
@@ -18,12 +19,12 @@
       source = lib.mkOption {
         type = lib.types.str;
         default = "/home/vinny/dev/vinnymeller/learn-korean";
-        description = "Path to the learn-korean checkout the image is built from.";
+        description = "Path to the Glossa checkout the image is built from.";
       };
 
       dataDir = lib.mkOption {
         type = lib.types.str;
-        default = "/var/lib/korean";
+        default = "/var/lib/glossa";
         description = "SQLite database, imported deck media, and recordings.";
       };
 
@@ -36,7 +37,7 @@
         type = lib.types.nullOr lib.types.path;
         default = null;
         description = ''
-          Age-encrypted .env with OPENAI_API_KEY=... (optionally OPENAI_MODEL, OPENAI_REASONING_EFFORT).
+          Age-encrypted .env with OPENAI_API_KEY=... (optionally OPENAI_REASONING_EFFORT, where new people start).
           null = AI pronunciation feedback is off; everything else works.
         '';
       };
@@ -53,11 +54,11 @@
       svc = resolveUser cfg.serviceUser;
     in
     {
-      mine.services.dockerCompose.stacks.korean = {
+      mine.services.dockerCompose.stacks.glossa = {
         # Locally built image: nothing to pull.
         autoUpdate.enable = false;
         agenix.envFile.file = cfg.secretFile;
-        tailscale.services.korean.port = cfg.port;
+        tailscale.services.glossa.port = cfg.port;
         # The first start builds the image from source.
         timeoutStartSec = "15min";
 
@@ -74,14 +75,14 @@
             "${cfg.dataDir}/media"
           ];
           backupPrepareCommand = ''
-            ${pkgs.docker}/bin/docker exec korean bun src/server/backup.ts
+            ${pkgs.docker}/bin/docker exec glossa bun src/server/backup.ts
           '';
         };
 
-        compose.services.korean = {
-          image = "localhost/learn-korean:local";
+        compose.services.glossa = {
+          image = "localhost/glossa:local";
           build.context = cfg.source;
-          container_name = "korean";
+          container_name = "glossa";
           restart = "unless-stopped";
           user = "${svc.uid}:${svc.gid}";
           ports = [ "${toString cfg.port}:3000" ];
@@ -97,9 +98,9 @@
   home =
     { pkgs, ... }:
     {
-      xdg.desktopEntries.korean = {
-        name = "한국어";
-        exec = "${pkgs.google-chrome}/bin/google-chrome-stable --app=https://korean.vinnix.net";
+      xdg.desktopEntries.glossa = {
+        name = "Glossa";
+        exec = "${pkgs.google-chrome}/bin/google-chrome-stable --app=https://glossa.vinnix.net";
         icon = "accessories-dictionary";
         type = "Application";
       };
