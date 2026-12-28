@@ -58,7 +58,12 @@
         # Locally built image: nothing to pull.
         autoUpdate.enable = false;
         agenix.envFile.file = cfg.secretFile;
-        tailscale.services.glossa.port = cfg.port;
+        # Shared: people on the tailnet can reach this, via its own node. They still need a Glossa login.
+        tailscale.services.glossa = {
+          inherit (cfg) port;
+          shared = true;
+          nodePort = 41644;
+        };
         # The first start builds the image from source.
         timeoutStartSec = "15min";
 
