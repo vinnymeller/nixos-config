@@ -49,7 +49,6 @@
       xdg.enable = lib.mkDefault true;
 
       home.packages = with pkgs; [
-        devenv
         find-file-up-tree
         gh-clone-all
         worktree-helper

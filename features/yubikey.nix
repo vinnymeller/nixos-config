@@ -116,6 +116,9 @@
         services.udev.packages = [ pkgs.yubikey-personalization ];
         hardware.gpgSmartcards.enable = lib.mkDefault true;
         services.yubikey-agent.enable = lib.mkDefault cfg.yubikeyAgent;
+        # nixpkgs now turns on gcr-ssh-agent whenever gnome-keyring is enabled
+        # (features/hyprland), and asserts it cannot run alongside yubikey-agent.
+        services.gnome.gcr-ssh-agent.enable = lib.mkIf cfg.yubikeyAgent (lib.mkDefault false);
         # ykman for management; pam_u2f ships pamu2fcfg (needed to enroll keys,
         # available even before u2f is switched on).
         environment.systemPackages = [

@@ -982,7 +982,7 @@ in
             enable = true;
             package = pkgs.caddy.withPlugins {
               inherit plugins;
-              hash = "sha256-ZjanHmH8l8RJCKVV17JQqLLD3hTuxI26SHfHMxrPf/I=";
+              hash = "sha256-uZp4hiKWhBf5aQ0T7d0XopYCOvazkKUQEIwpg7D9N4w=";
             };
             # Node settings only apply when a node first registers: once it has
             # state (tsnet-caddy-<name> under Caddy's config dir), tsnet ignores

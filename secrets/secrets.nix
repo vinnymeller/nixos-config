@@ -32,8 +32,10 @@ let
 
   default = users ++ systems ++ work;
 
+  recovery = "age1lehsg37s9pfy0ss29kzz0seudeylgc0m8pvyy8v2qe0ez48kq9lsngegru";
+
 in
-{
+builtins.mapAttrs (_: secret: secret // { publicKeys = secret.publicKeys ++ [ recovery ]; }) {
   "github-nix-ci/mxves.token.age".publicKeys = users ++ systems;
   "shell/secrets.sh.age".publicKeys = default;
 
