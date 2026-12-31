@@ -35,16 +35,31 @@ let
   };
 
   # vinnix's card (RTL8922AE) can stay at the rate it starts sending with on a new
-  # connection, HE-MCS 2 at 20 MHz, which holds uploads to 40 Mbps. Allowing only fast
-  # rates gets it off that, and it keeps to good rates once every rate is allowed again.
-  # https://bbs.archlinux.org/viewtopic.php?id=314510
+  # connection, HE-MCS 2 at 20 MHz, which holds uploads to 40 Mbps
+  # (https://bbs.archlinux.org/viewtopic.php?id=314510). Allowing only fast rates for a
+  # moment gets it off that. Only then, and only if sending the card every rate again
+  # didn't: a connection that can't hold the fast ones loses packets by the thousand.
   unstickWifiUpload = pkgs.writeShellScript "unstick-wifi-upload" ''
     interface=$1 event=$2
     [ "$event" = up ] || exit 0
     [ "$(basename "$(readlink "/sys/class/net/$interface/device/driver")")" = rtw89_8922ae ] || exit 0
-    ${pkgs.iw}/bin/iw dev "$interface" set bitrates he-mcs-5 2:7-11
-    sleep 10
-    ${pkgs.iw}/bin/iw dev "$interface" set bitrates
+    iw=${pkgs.iw}/bin/iw
+    # iw names the width of every rate but a 20 MHz one.
+    stuck() { [[ "$($iw dev "$interface" station dump)" =~ tx\ bitrate:[^M]*MBit/s\ HE-MCS\ [0-2]\  ]]; }
+
+    sleep 15
+    stuck || exit 0
+    $iw dev "$interface" set bitrates
+    sleep 5
+    if stuck; then
+      $iw dev "$interface" set bitrates he-mcs-5 2:7-11
+      sleep 3
+      $iw dev "$interface" set bitrates
+      sleep 5
+      stuck && echo "upload still stuck" || echo "upload unstuck by forcing fast rates"
+    else
+      echo "upload unstuck by setting the rates again"
+    fi
   '';
 in
 {

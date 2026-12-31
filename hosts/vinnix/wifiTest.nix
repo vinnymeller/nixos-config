@@ -3,7 +3,7 @@
 # values: NetworkManager reads both, the preferred one is locked to one access point
 # (what stops the scans that drop the tunnels), the fallback isn't, and the values come
 # from the secret, never the store. And the script that gets the card off its slow sending
-# rate runs on a new connection of that card alone, and always lifts its limit again.
+# rate does nothing unless it's stuck, forces fast rates last, and always lifts that again.
 #   nix build .#checks.x86_64-linux.vinnix-wifi
 let
   cfg = nixos.config;
@@ -39,14 +39,23 @@ pkgs.runCommand "vinnix-wifi-test"
     mkdir -p bin sys/class/net/{card,other}/device
     ln -s /drivers/rtw89_8922ae sys/class/net/card/device/driver
     ln -s /drivers/iwlwifi sys/class/net/other/device/driver
-    printf '#!%s\necho "''${0##*/} $*" >> "%s/calls"\n' "$SHELL" "$PWD" | tee bin/iw > bin/sleep
+    # A card that is stuck until iw was given the rates $FREED_BY times.
+    cat > bin/iw <<EOF
+    #!$SHELL
+    if [ "\$3" = set ]; then echo "\''${*:4}" >> $PWD/calls; exit; fi
+    [ \$(wc -l < $PWD/calls) -ge \$FREED_BY ] && echo "	tx bitrate:	720.6 MBit/s 80MHz HE-MCS 7 HE-NSS 2" \
+      || echo "	tx bitrate:	51.6 MBit/s HE-MCS 2 HE-NSS 2"
+    EOF
+    printf '#!%s\n' "$SHELL" > bin/sleep
     chmod +x bin/*
-    sed -e "s#/sys/#$PWD/sys/#" -e "s#/nix/store/[^ ]*/bin/iw#iw#" ${unstick} > unstick
-    # What the script runs for interface $1 on event $2.
-    ran() { : > calls; PATH=$PWD/bin:$PATH bash unstick "$1" "$2"; cat calls; }
-    [ "$(ran card up)" = "$(printf 'iw dev card set bitrates he-mcs-5 2:7-11\nsleep 10\niw dev card set bitrates')" ] \
-      || fail "on a new connection the script ran: $(cat calls)"
-    [ -z "$(ran card down)$(ran other up)" ] || fail "the script ran when it shouldn't"
+    sed -e "s#/sys/#$PWD/sys/#" -e "s#/nix/store/[^ ]*/bin/iw#$PWD/bin/iw#" ${unstick} > unstick
+    # The rates the script sets for interface $1 on event $2 when the $3rd set frees the card.
+    sets() { : > calls; FREED_BY=$3 PATH=$PWD/bin:$PATH bash unstick "$1" "$2" > said || true; paste -sd, calls; }
+    [ -z "$(sets card up 0)$(sets card down 9)$(sets other up 9)" ] || fail "rates were set with nothing stuck"
+    [ "$(sets card up 1)" = "bitrates" ] || fail "freed by the first set, but ran: $(paste -sd, calls)"
+    [ "$(sets card up 2)" = "bitrates,bitrates he-mcs-5 2:7-11,bitrates" ] || fail "still stuck, and ran: $(paste -sd, calls)"
+    grep -q "by forcing" said || fail "said: $(cat said)"
+    [ "$(sets card up 9 | sed 's/.*,//')" = "bitrates" ] || fail "the limit stays on when nothing helps"
 
     echo "vinnix-wifi: all checks passed"
     touch $out
