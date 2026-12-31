@@ -33,6 +33,19 @@ let
     ipv4.method = "auto";
     ipv6.method = "auto";
   };
+
+  # vinnix's card (RTL8922AE) can stay at the rate it starts sending with on a new
+  # connection, HE-MCS 2 at 20 MHz, which holds uploads to 40 Mbps. Allowing only fast
+  # rates gets it off that, and it keeps to good rates once every rate is allowed again.
+  # https://bbs.archlinux.org/viewtopic.php?id=314510
+  unstickWifiUpload = pkgs.writeShellScript "unstick-wifi-upload" ''
+    interface=$1 event=$2
+    [ "$event" = up ] || exit 0
+    [ "$(basename "$(readlink "/sys/class/net/$interface/device/driver")")" = rtw89_8922ae ] || exit 0
+    ${pkgs.iw}/bin/iw dev "$interface" set bitrates he-mcs-5 2:7-11
+    sleep 10
+    ${pkgs.iw}/bin/iw dev "$interface" set bitrates
+  '';
 in
 {
 
@@ -61,6 +74,7 @@ in
     networking.networkmanager = {
       enable = true;
       wifi.powersave = false;
+      dispatcherScripts = [ { source = unstickWifiUpload; } ];
 
       ensureProfiles = mkIf (cfg.wifi.secretFile != null) {
         environmentFiles = [ config.age.secrets.wifi.path ];
