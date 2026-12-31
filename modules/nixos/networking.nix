@@ -5,13 +5,55 @@
   ...
 }:
 let
-  inherit (lib) mkEnableOption mkIf;
+  inherit (lib)
+    mkEnableOption
+    mkIf
+    mkOption
+    types
+    ;
   cfg = config.mine.networking;
+
+  # $WIFI_* are filled in from `wifi.secretFile` when the profile is written to /run.
+  wifiProfile = id: priority: accessPoint: {
+    connection = {
+      inherit id;
+      type = "wifi";
+      autoconnect-priority = priority;
+    };
+    wifi = {
+      mode = "infrastructure";
+      band = "a";
+      ssid = "$WIFI_SSID";
+    }
+    // accessPoint;
+    wifi-security = {
+      key-mgmt = "sae";
+      psk = "$WIFI_PSK";
+    };
+    ipv4.method = "auto";
+    ipv6.method = "auto";
+  };
 in
 {
 
   options.mine.networking = {
     enable = mkEnableOption "Enable networking configuration";
+
+    wifi.secretFile = mkOption {
+      type = types.nullOr types.path;
+      default = null;
+      description = ''
+        agenix env file for this host's Wi-Fi: WIFI_SSID, WIFI_PSK, and WIFI_BSSID, the
+        address of the access point it uses. All three are secret, as an access point's
+        address can be looked up to where it is.
+
+        The host stays on that one access point. NetworkManager otherwise scans for a better
+        one every 5 minutes, or 30 seconds after the signal dips, and vinnix's card (rtw89)
+        passes no traffic for the 5 seconds a scan takes: long enough to drop a Cloudflare
+        tunnel each time. If that access point is gone, a second profile joins any other
+        with the same name, scans included.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -19,6 +61,18 @@ in
     networking.networkmanager = {
       enable = true;
       wifi.powersave = false;
+
+      ensureProfiles = mkIf (cfg.wifi.secretFile != null) {
+        environmentFiles = [ config.age.secrets.wifi.path ];
+        profiles = {
+          home-wifi = wifiProfile "home-wifi" 10 { bssid = "$WIFI_BSSID"; };
+          home-wifi-any = wifiProfile "home-wifi-any" 0 { };
+        };
+      };
+    };
+
+    age.secrets = mkIf (cfg.wifi.secretFile != null) {
+      wifi.file = cfg.wifi.secretFile;
     };
 
     environment.systemPackages = with pkgs; [

@@ -40,6 +40,7 @@ builtins.mapAttrs (_: secret: secret // { publicKeys = secret.publicKeys ++ [ re
   "shell/secrets.sh.age".publicKeys = default;
 
   "vinnix/wpa_supplicant.conf.age".publicKeys = host-vinnix;
+  "vinnix/wifi.age".publicKeys = host-vinnix;
   "vinnix/glossa.age".publicKeys = host-vinnix;
   "vinnix/bread-tunnel.age".publicKeys = host-vinnix;
   "vinnix/bread-device.age".publicKeys = host-vinnix;

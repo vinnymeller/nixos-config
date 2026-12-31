@@ -257,6 +257,10 @@
               inherit pkgs;
               nixos = self.nixosConfigurations.vinnix;
             };
+            vinnix-wifi = import ./hosts/vinnix/wifiTest.nix {
+              inherit pkgs;
+              nixos = self.nixosConfigurations.vinnix;
+            };
           };
       }
     );

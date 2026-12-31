@@ -351,6 +351,7 @@
   };
 
   networking.hostName = "vinnix"; # Define your hostname.
+  mine.networking.wifi.secretFile = ../../secrets/vinnix/wifi.age;
 
   # Set your time zone.
   time.timeZone = "America/Chicago";
