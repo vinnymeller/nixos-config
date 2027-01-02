@@ -26,13 +26,6 @@
         withUWSM = lib.mkDefault true;
       };
 
-      # File pickers (Chrome "upload file", save dialogs, ...) go through the
-      # portal's FileChooser interface. xdg-desktop-portal-hyprland does not
-      # implement it, so it used to fall through to gtk. Route it to
-      # termfilechooser instead, which opens yazi in kitty (configured in the
-      # home half below). This file replaces the hyprland package's own
-      # hyprland-portals.conf (/etc/xdg is searched before share/), so `default`
-      # restates that file's value.
       xdg.portal = {
         extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser ];
         config.hyprland = {
@@ -40,7 +33,7 @@
             "hyprland"
             "gtk"
           ];
-          "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
+          "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
         };
       };
 
